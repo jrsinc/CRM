@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IEMS CRM — Customer Relationship Management</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23185FA5'/><text x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='14' fill='white'>CRM</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#185FA5;--blue2:#0C447C;--blue3:#E6F1FB;--blue4:#378ADD;
+  --green:#3B6D11;--green2:#EAF3DE;
+  --amber:#854F0B;--amber2:#FAEEDA;
+  --red:#A32D2D;--red2:#FCEBEB;
+  --purple:#534AB7;--purple2:#EEEDFE;
+  --gray:#444441;--gray2:#F1EFE8;
+  --border:#e0ddd5;--border2:#c8c5bc;
+  --bg:#f7f6f2;--bg2:#fff;--bg3:#f0efe9;
+  --text:#1a1a18;--text2:#5a5956;--text3:#88857e;
+  --r:8px;--rl:12px;--shadow:0 1px 4px rgba(0,0,0,.08);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:13px;color:var(--text);background:var(--bg);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* ── TOP BAR ── */
+#topbar{display:flex;align-items:center;gap:10px;padding:0 16px;height:46px;background:var(--blue2);flex-shrink:0}
+.logo{font-weight:700;font-size:14px;color:#fff;letter-spacing:.4px;white-space:nowrap}
+.logo span{color:#85B7EB;font-size:11px;font-weight:400;margin-left:6px;opacity:.8}
+.top-search{flex:1;max-width:340px;position:relative}
+.top-search input{width:100%;height:30px;border-radius:15px;border:none;background:rgba(255,255,255,.18);padding:0 12px 0 32px;font-size:12px;color:#fff;outline:none}
+.top-search input::placeholder{color:rgba(255,255,255,.5)}
+.top-search input:focus{background:rgba(255,255,255,.28)}
+.top-search svg{position:absolute;left:10px;top:8px;width:14px;height:14px;stroke:rgba(255,255,255,.6);stroke-width:1.5;fill:none}
+.top-right{display:flex;align-items:center;gap:12px;margin-left:auto}
+.top-right svg{width:18px;height:18px;stroke:#fff;opacity:.75;cursor:pointer;flex-shrink:0}
+.top-right svg:hover{opacity:1}
+.outlook-btn{display:flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:var(--r);cursor:pointer;color:#fff;font-size:11px;font-weight:500;transition:all .2s}
+.outlook-btn:hover{background:rgba(255,255,255,.25)}
+.outlook-btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;fill:none}
+.connected{background:rgba(59,109,17,.4);border-color:rgba(59,109,17,.6)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--blue4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;cursor:pointer;border:2px solid rgba(255,255,255,.25);flex-shrink:0}
+.notif{position:relative;cursor:pointer}
+.notif-badge{position:absolute;top:-3px;right:-4px;background:#E24B4A;color:#fff;font-size:8px;font-weight:700;min-width:14px;height:14px;border-radius:7px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+
+/* ── RIBBON ── */
+#ribbon{display:flex;align-items:center;gap:1px;padding:3px 10px;background:#fff;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto}
+#ribbon::-webkit-scrollbar{height:0}
+.rb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 10px;border-radius:var(--r);cursor:pointer;border:none;background:none;color:var(--text2);min-width:50px;font-family:inherit;font-size:9px;font-weight:500;letter-spacing:.2px;transition:background .15s;text-transform:uppercase}
+.rb:hover{background:var(--bg3);color:var(--text)}
+.rb.act{background:var(--blue3);color:var(--blue)}
+.rb svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.5;fill:none}
+.rsep{width:1px;height:34px;background:var(--border);margin:0 6px;flex-shrink:0}
+.rb-group{display:flex;align-items:center;gap:1px}
+
+/* ── MAIN LAYOUT ── */
+#main{display:flex;flex:1;overflow:hidden}
+
+/* ── LEFT PANEL: pipeline stages ── */
+#pipeline-sidebar{width:148px;flex-shrink:0;border-right:1px solid var(--border);background:#fff;display:flex;flex-direction:column;overflow-y:auto}
+#pipeline-sidebar::-webkit-scrollbar{width:0}
+.ps-section{padding:10px 8px 4px;font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase}
+.ps-item{display:flex;align-items:center;gap:7px;padding:7px 10px;cursor:pointer;margin:1px 4px;border-radius:var(--r);color:var(--text2);font-size:12px;transition:all .15s;white-space:nowrap}
+.ps-item:hover{background:var(--bg3);color:var(--text)}
+.ps-item.act{background:var(--blue3);color:var(--blue);font-weight:500}
+.ps-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ps-count{margin-left:auto;background:var(--bg3);color:var(--text3);font-size:10px;padding:1px 6px;border-radius:8px;font-weight:600}
+.ps-count.has{background:var(--blue3);color:var(--blue)}
+
+/* ── CENTER: record list ── */
+#list-panel{width:240px;flex-shrink:0;border-right:1px solid var(--border);background:#fff;display:flex;flex-direction:column;overflow:hidden}
+#list-header{padding:8px 10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.lh-top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.lh-title{font-size:12px;font-weight:600;flex:1}
+.lh-top svg{width:15px;height:15px;stroke:var(--text3);stroke-width:1.5;fill:none;cursor:pointer}
+.lh-sort{display:flex;gap:4px}
+.sort-btn{padding:3px 8px;border-radius:10px;border:1px solid var(--border);background:none;font-size:10px;cursor:pointer;color:var(--text3);font-family:inherit}
+.sort-btn.act{background:var(--blue3);border-color:var(--blue);color:var(--blue);font-weight:500}
+#list-body{flex:1;overflow-y:auto}
+#list-body::-webkit-scrollbar{width:4px}
+#list-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.lrow{padding:9px 10px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;position:relative}
+.lrow:hover{background:var(--bg)}
+.lrow.sel{background:var(--blue3);border-left:3px solid var(--blue)}
+.lrow.sel .lr-name{color:var(--blue2)}
+.lr-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:1px}
+.lr-sub{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.lr-meta{display:flex;align-items:center;gap:4px}
+.badge{font-size:9px;padding:2px 7px;border-radius:10px;font-weight:600;white-space:nowrap}
+.bg{background:var(--green2);color:var(--green)}
+.ba{background:var(--amber2);color:var(--amber)}
+.br{background:var(--red2);color:var(--red)}
+.bb{background:var(--blue3);color:var(--blue)}
+.bp{background:var(--purple2);color:var(--purple)}
+.bx{background:var(--gray2);color:var(--gray)}
+.lr-val{font-size:10px;color:var(--text3);margin-left:auto;font-weight:500}
+.lr-opp{font-size:9px;color:var(--text3);position:absolute;top:9px;right:8px;font-family:monospace}
+
+/* ── RIGHT: detail pane ── */
+#detail{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+/* tabs */
+#detail-tabs{display:flex;gap:0;padding:0 16px;background:#fff;border-bottom:1px solid var(--border);flex-shrink:0}
+.dtab{padding:10px 14px;font-size:12px;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap}
+.dtab:hover{color:var(--text)}
+.dtab.act{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+
+#detail-scroll{flex:1;overflow-y:auto}
+#detail-scroll::-webkit-scrollbar{width:6px}
+#detail-scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+#dheader{padding:14px 16px 10px;background:#fff;border-bottom:1px solid var(--border)}
+.dh-row{display:flex;align-items:flex-start;gap:12px}
+.dh-avatar{width:44px;height:44px;border-radius:50%;background:var(--blue3);color:var(--blue2);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex-shrink:0}
+.dh-info{flex:1}
+.dh-name{font-size:17px;font-weight:600;color:var(--text)}
+.dh-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.dh-badges{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.opp-id{font-family:monospace;font-size:11px;background:var(--blue3);color:var(--blue2);padding:2px 8px;border-radius:6px;font-weight:600}
+.dacts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.dact{display:flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid var(--border2);border-radius:var(--r);background:#fff;font-size:11px;cursor:pointer;color:var(--text);font-family:inherit;transition:all .15s;white-space:nowrap}
+.dact:hover{background:var(--bg3);border-color:var(--blue)}
+.dact.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.dact.primary:hover{background:var(--blue2)}
+.dact.outlook{background:#0078d4;border-color:#0078d4;color:#fff}
+.dact.outlook:hover{background:#005a9e}
+.dact.success{background:var(--green2);border-color:var(--green);color:var(--green)}
+.dact svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.5;fill:none}
+
+#dbody{padding:14px 16px}
+.dsec{margin-bottom:18px}
+.dslabel{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.dslabel-line{flex:1;height:1px;background:var(--border)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.dfield{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:8px 10px}
+.dfkey{font-size:10px;color:var(--text3);margin-bottom:2px}
+.dfval{font-size:12px;font-weight:500;color:var(--text)}
+.dfval a{color:var(--blue);text-decoration:none}
+.dfval a:hover{text-decoration:underline}
+.dfval.editable{border-bottom:1px dashed var(--border2);cursor:text}
+table.dt{width:100%;border-collapse:collapse;font-size:11px;background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+table.dt th{text-align:left;padding:6px 10px;background:var(--bg3);font-weight:600;color:var(--text2);font-size:10px;letter-spacing:.3px;border-bottom:1px solid var(--border)}
+table.dt td{padding:7px 10px;border-bottom:1px solid var(--border)}
+table.dt tr:last-child td{border-bottom:none}
+table.dt tr:hover td{background:var(--bg)}
+
+/* outlook email thread */
+.email-thread{display:flex;flex-direction:column;gap:8px}
+.email-item{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.email-header{padding:8px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;background:var(--bg)}
+.email-header:hover{background:var(--bg3)}
+.email-from{font-size:12px;font-weight:500;flex:1}
+.email-date{font-size:10px;color:var(--text3)}
+.email-subject{font-size:11px;color:var(--text2);padding:0 12px 6px}
+.email-body{padding:10px 12px;font-size:12px;color:var(--text2);line-height:1.6;border-top:1px solid var(--border);display:none}
+.email-body.open{display:block}
+.email-dir{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.email-dir.out{background:var(--blue3)}
+.email-dir.in{background:var(--green2)}
+.email-dir svg{width:10px;height:10px;stroke-width:2;fill:none}
+.email-dir.out svg{stroke:var(--blue)}
+.email-dir.in svg{stroke:var(--green)}
+
+/* activity timeline */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl{display:flex;gap:10px;padding-bottom:14px;position:relative}
+.tl::before{content:'';position:absolute;left:7px;top:18px;bottom:0;width:1px;background:var(--border)}
+.tl:last-child::before{display:none}
+.tl-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center}
+.tl-dot.blue{background:var(--blue3);border:2px solid var(--blue)}
+.tl-dot.green{background:var(--green2);border:2px solid var(--green)}
+.tl-dot.amber{background:var(--amber2);border:2px solid var(--amber)}
+.tl-dot.gray{background:var(--gray2);border:2px solid var(--border2)}
+.tl-dot svg{width:8px;height:8px;stroke:currentColor;stroke-width:2;fill:none}
+.tl-body{flex:1}
+.tl-title{font-size:12px;font-weight:500;color:var(--text)}
+.tl-meta{font-size:10px;color:var(--text3);margin-top:1px}
+.tl-note{font-size:11px;color:var(--text2);margin-top:4px;background:var(--bg);border-radius:var(--r);padding:5px 8px;line-height:1.5}
+
+/* calendar */
+.cal-slots{display:flex;flex-direction:column;gap:6px}
+.cal-item{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:8px 12px;display:flex;align-items:center;gap:10px}
+.cal-time{font-size:11px;font-weight:600;color:var(--blue);min-width:90px}
+.cal-info{flex:1}
+.cal-title{font-size:12px;font-weight:500}
+.cal-sub{font-size:10px;color:var(--text3)}
+.cal-join{padding:4px 10px;background:var(--blue3);color:var(--blue);border:none;border-radius:var(--r);font-size:10px;cursor:pointer;font-family:inherit;font-weight:500}
+
+/* pipeline stage bar */
+.stage-bar{display:flex;gap:0;margin:10px 0;border-radius:var(--r);overflow:hidden;height:6px}
+.stage-seg{height:100%;flex:1;background:var(--border)}
+.stage-seg.done{background:var(--blue)}
+.stage-seg.cur{background:var(--blue4)}
+.stage-labels{display:flex;margin-bottom:4px}
+.stage-lbl{flex:1;font-size:9px;color:var(--text3);text-align:center}
+.stage-lbl.cur{color:var(--blue);font-weight:600}
+
+/* compose pane */
+.compose-box{background:#fff;border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;box-shadow:var(--shadow)}
+.compose-head{padding:10px 14px;background:var(--blue2);color:#fff;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.compose-head svg{width:16px;height:16px;stroke:#fff;stroke-width:1.5;fill:none}
+.compose-field{padding:8px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.compose-field label{font-size:11px;color:var(--text3);min-width:36px}
+.compose-field input,.compose-field select{flex:1;border:none;outline:none;font-size:12px;color:var(--text);font-family:inherit;background:none}
+.compose-body{padding:12px 14px}
+.compose-body textarea{width:100%;border:none;outline:none;font-size:12px;color:var(--text);font-family:inherit;resize:none;min-height:80px;line-height:1.6}
+.compose-footer{padding:8px 14px;display:flex;gap:8px;align-items:center;border-top:1px solid var(--border)}
+
+/* kanban */
+#kanban{display:flex;gap:10px;padding:14px;overflow-x:auto;align-items:flex-start}
+#kanban::-webkit-scrollbar{height:6px}
+#kanban::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.kol{min-width:185px;background:var(--bg3);border-radius:var(--rl);padding:10px;flex-shrink:0}
+.kol-head{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.kol-count{background:#fff;border:1px solid var(--border);color:var(--text3);font-size:10px;padding:1px 6px;border-radius:8px;margin-left:auto}
+.kol-val{font-size:10px;color:var(--text3);margin-left:2px}
+.kcard{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:9px 10px;margin-bottom:6px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
+.kcard:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(24,95,165,.12)}
+.kcard-name{font-size:12px;font-weight:500;margin-bottom:2px}
+.kcard-company{font-size:11px;color:var(--text3);margin-bottom:6px}
+.kcard-foot{display:flex;align-items:center;gap:6px}
+.kcard-val{font-size:11px;font-weight:500;color:var(--green)}
+.kcard-owner{width:20px;height:20px;border-radius:50%;background:var(--blue3);color:var(--blue2);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;margin-left:auto}
+
+/* modals */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:var(--rl);width:460px;max-height:85vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.modal-head h3{font-size:14px;font-weight:600;flex:1}
+.modal-head svg{width:16px;height:16px;stroke:var(--text3);stroke-width:1.5;fill:none;cursor:pointer}
+.modal-body{padding:16px 20px}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px}
+.form-row input,.form-row select,.form-row textarea{width:100%;border:1px solid var(--border2);border-radius:var(--r);padding:7px 10px;font-size:12px;color:var(--text);outline:none;font-family:inherit}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--blue)}
+.form-row textarea{resize:vertical;min-height:60px}
+.form-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opp-preview{background:var(--blue3);border-radius:var(--r);padding:8px 12px;font-size:12px;margin-bottom:12px}
+.opp-preview .opp-num{font-family:monospace;font-size:14px;font-weight:700;color:var(--blue2)}
+.opp-preview .opp-lbl{font-size:10px;color:var(--text3);margin-bottom:2px}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+
+/* toast */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:300;white-space:nowrap}
+#toast.show{opacity:1}
+
+/* outlook sidebar */
+#outlook-panel{width:260px;flex-shrink:0;border-left:1px solid var(--border);background:#fff;display:none;flex-direction:column;overflow:hidden}
+#outlook-panel.show{display:flex}
+.op-head{padding:10px 14px;background:#0078d4;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.op-head svg{width:16px;height:16px;stroke:#fff;stroke-width:1.5;fill:none}
+.op-body{flex:1;overflow-y:auto;padding:10px}
+.op-section{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin:10px 0 6px;display:flex;align-items:center;justify-content:space-between}
+.op-section button{font-size:9px;padding:2px 8px;border:1px solid var(--border);border-radius:8px;background:none;cursor:pointer;font-family:inherit;color:var(--blue)}
+.op-email{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:7px 10px;margin-bottom:6px;cursor:pointer;transition:background .1s}
+.op-email:hover{background:var(--bg3)}
+.op-email-from{font-size:11px;font-weight:500}
+.op-email-sub{font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-email-time{font-size:9px;color:var(--text3);float:right}
+.op-cal{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:7px 10px;margin-bottom:6px}
+.op-cal-time{font-size:10px;font-weight:600;color:var(--blue)}
+.op-cal-title{font-size:11px;font-weight:500}
+.op-cal-with{font-size:10px;color:var(--text3)}
+.op-sync-status{display:flex;align-items:center;gap:6px;font-size:11px;padding:8px 10px;background:var(--green2);border-radius:var(--r);color:var(--green);margin-bottom:10px}
+.op-sync-status svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none}
+.unread-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:3px}
+
+@media(max-width:900px){#pipeline-sidebar{display:none}#list-panel{width:200px}}
+@media(max-width:640px){#list-panel{display:none}}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="logo">IEMS CRM <span>v1.0</span></div>
+  <div class="top-search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="gsearch" placeholder="Search leads, contacts, companies..." oninput="globalSearch(this.value)">
+  </div>
+  <div class="top-right">
+    <div class="notif" onclick="toast('3 new email replies synced from Outlook')">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <div class="notif-badge">3</div>
+    </div>
+    <button class="outlook-btn connected" id="outlook-connect-btn" onclick="toggleOutlook()">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+      <span id="outlook-btn-label">M365 Connected</span>
+    </button>
+    <svg viewBox="0 0 24 24" onclick="showModal('settings')" style="cursor:pointer"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    <div class="avatar">JD</div>
+  </div>
+</div>
+
+<!-- RIBBON -->
+<div id="ribbon">
+  <div class="rb-group">
+    <button class="rb act" id="rb-list" onclick="setView('list')"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>List</button>
+    <button class="rb" id="rb-kanban" onclick="setView('kanban')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="12"/><rect x="17" y="3" width="5" height="15"/></svg>Pipeline</button>
+  </div>
+  <div class="rsep"></div>
+  <div class="rb-group">
+    <button class="rb" onclick="showModal('new-lead')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Lead</button>
+    <button class="rb" onclick="showModal('new-contact')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/><line x1="16" y1="11" x2="22" y2="11"/><line x1="19" y1="8" x2="19" y2="14"/></svg>New Contact</button>
+    <button class="rb" onclick="showModal('new-opp')"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6"/></svg>New Opp</button>
+  </div>
+  <div class="rsep"></div>
+  <div class="rb-group">
+    <button class="rb" onclick="showCompose()"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Email</button>
+    <button class="rb" onclick="showModal('meeting')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Meeting</button>
+    <button class="rb" onclick="showModal('task')"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Task</button>
+  </div>
+  <div class="rsep"></div>
+  <div class="rb-group">
+    <button class="rb" onclick="rbAction('import')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Import</button>
+    <button class="rb" onclick="rbAction('export')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
+    <button class="rb" onclick="rbAction('reports')"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports</button>
+  </div>
+  <div class="rsep"></div>
+  <button class="rb" onclick="toggleOutlookPanel()"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>Outlook</button>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- PIPELINE SIDEBAR -->
+  <div id="pipeline-sidebar">
+    <div class="ps-section">Pipeline Stages</div>
+    <div class="ps-item act" onclick="filterStage('all',this)"><div class="ps-dot" style="background:var(--blue)"></div>All Leads<span class="ps-count has" id="cnt-all">12</span></div>
+    <div class="ps-item" onclick="filterStage('New',this)"><div class="ps-dot" style="background:#B4B2A9"></div>New<span class="ps-count" id="cnt-New">3</span></div>
+    <div class="ps-item" onclick="filterStage('Contacted',this)"><div class="ps-dot" style="background:var(--blue)"></div>Contacted<span class="ps-count" id="cnt-Contacted">2</span></div>
+    <div class="ps-item" onclick="filterStage('Qualified',this)"><div class="ps-dot" style="background:var(--purple)"></div>Qualified<span class="ps-count" id="cnt-Qualified">3</span></div>
+    <div class="ps-item" onclick="filterStage('Proposal',this)"><div class="ps-dot" style="background:var(--amber)"></div>Proposal<span class="ps-count" id="cnt-Proposal">2</span></div>
+    <div class="ps-item" onclick="filterStage('Negotiation',this)"><div class="ps-dot" style="background:var(--red)"></div>Negotiation<span class="ps-count" id="cnt-Negotiation">1</span></div>
+    <div class="ps-item" onclick="filterStage('Closed Won',this)"><div class="ps-dot" style="background:var(--green)"></div>Closed Won<span class="ps-count" id="cnt-Closed Won">1</span></div>
+    <div class="ps-item" onclick="filterStage('Closed Lost',this)"><div class="ps-dot" style="background:var(--red)"></div>Closed Lost<span class="ps-count" id="cnt-Closed Lost">0</span></div>
+    <div class="ps-section" style="margin-top:8px">My Tasks</div>
+    <div class="ps-item" onclick="toast('Showing overdue tasks')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--red);stroke-width:1.5;fill:none"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Overdue<span class="ps-count" style="background:var(--red2);color:var(--red)">4</span></div>
+    <div class="ps-item" onclick="toast('Showing today tasks')"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--amber);stroke-width:1.5;fill:none"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Today<span class="ps-count" style="background:var(--amber2);color:var(--amber)">2</span></div>
+    <div class="ps-section" style="margin-top:8px">Team</div>
+    <div class="ps-item" onclick="toast('Showing James D. leads')"><div style="width:20px;height:20px;border-radius:50%;background:var(--blue3);color:var(--blue2);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700">JD</div>James D.</div>
+    <div class="ps-item" onclick="toast('Showing Lisa R. leads')"><div style="width:20px;height:20px;border-radius:50%;background:var(--green2);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700">LR</div>Lisa R.</div>
+    <div class="ps-item" onclick="toast('Showing Mike P. leads')"><div style="width:20px;height:20px;border-radius:50%;background:var(--amber2);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700">MP</div>Mike P.</div>
+  </div>
+
+  <!-- LIST PANEL -->
+  <div id="list-panel">
+    <div id="list-header">
+      <div class="lh-top">
+        <span class="lh-title" id="list-title">All Leads (12)</span>
+        <svg viewBox="0 0 24 24" onclick="toast('Filters panel')"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <svg viewBox="0 0 24 24" onclick="toast('Sort options')"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </div>
+      <div class="lh-sort">
+        <button class="sort-btn act" onclick="setSortActive(this,'name')">Name</button>
+        <button class="sort-btn" onclick="setSortActive(this,'value')">Value</button>
+        <button class="sort-btn" onclick="setSortActive(this,'date')">Date</button>
+      </div>
+    </div>
+    <div id="list-body"></div>
+  </div>
+
+  <!-- DETAIL PANE -->
+  <div id="detail">
+    <div id="detail-tabs">
+      <div class="dtab act" onclick="setTab('overview',this)">Overview</div>
+      <div class="dtab" onclick="setTab('emails',this)">Emails</div>
+      <div class="dtab" onclick="setTab('activity',this)">Activity</div>
+      <div class="dtab" onclick="setTab('calendar',this)">Calendar</div>
+      <div class="dtab" onclick="setTab('documents',this)">Documents</div>
+    </div>
+    <div id="detail-scroll">
+      <div id="dheader" style="display:none"></div>
+      <div id="dbody">
+        <!-- welcome state -->
+        <div style="text-align:center;padding:60px 20px;color:var(--text3)">
+          <svg viewBox="0 0 24 24" style="width:48px;height:48px;stroke:var(--border2);stroke-width:1;fill:none;margin:0 auto 16px;display:block"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          <div style="font-size:14px;font-weight:500;color:var(--text2);margin-bottom:6px">Select a lead to view details</div>
+          <div style="font-size:12px">Or click <strong>New Lead</strong> in the ribbon to create one</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTLOOK SIDE PANEL -->
+  <div id="outlook-panel">
+    <div class="op-head">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+      Outlook — Microsoft 365
+    </div>
+    <div class="op-body">
+      <div class="op-sync-status">
+        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+        Synced 2 min ago · 3 new emails
+      </div>
+      <div class="op-section">Recent Emails <button onclick="toast('Opening Outlook...')">Open Outlook</button></div>
+      <div class="op-email" onclick="toast('Email logged to BioPharm Inc.')">
+        <div style="display:flex;align-items:center;gap:6px"><div class="unread-dot"></div><span class="op-email-from">Sarah Chen</span><span class="op-email-time">10:42</span></div>
+        <div class="op-email-sub">RE: Q-2041 — delivery confirmation needed</div>
+      </div>
+      <div class="op-email" onclick="toast('Email logged to LabCorp Diagnostics')">
+        <div style="display:flex;align-items:center;gap:6px"><div class="unread-dot"></div><span class="op-email-from">Dr. Amy Wu</span><span class="op-email-time">09:15</span></div>
+        <div class="op-email-sub">Quote Q-2044 — can we schedule a call?</div>
+      </div>
+      <div class="op-email" onclick="toast('Email logged to MedDevice Corp.')">
+        <div style="display:flex;align-items:center;gap:6px"><div class="unread-dot"></div><span class="op-email-from">Mark Patel</span><span class="op-email-time">Yesterday</span></div>
+        <div class="op-email-sub">Interest in Sterile Vials — pricing request</div>
+      </div>
+      <div class="op-email" onclick="toast('Email logged to GeneTech Solutions')">
+        <div style="display:flex;align-items:center;gap:6px"><span class="op-email-from" style="margin-left:12px">Bob Singh</span><span class="op-email-time">Yesterday</span></div>
+        <div class="op-email-sub">Contract terms — counter proposal attached</div>
+      </div>
+      <div class="op-section" style="margin-top:14px">Today's Calendar</div>
+      <div class="op-cal">
+        <div class="op-cal-time">10:00 – 10:30</div>
+        <div class="op-cal-title">Intro call — PharmaTech Global</div>
+        <div class="op-cal-with">Teams · Elena Ross, James D.</div>
+      </div>
+      <div class="op-cal">
+        <div class="op-cal-time">14:00 – 15:00</div>
+        <div class="op-cal-title">Proposal review — LabCorp Q-2044</div>
+        <div class="op-cal-with">Teams · Dr. Amy Wu, Lisa R., James D.</div>
+      </div>
+      <div class="op-cal">
+        <div class="op-cal-time">16:30 – 17:00</div>
+        <div class="op-cal-title">Weekly pipeline review</div>
+        <div class="op-cal-with">Internal · Sales team</div>
+      </div>
+      <div class="op-section" style="margin-top:14px">Unmatched Emails</div>
+      <div style="font-size:11px;color:var(--text3);line-height:1.6;background:var(--bg);border-radius:var(--r);padding:8px 10px">2 emails from unknown senders — <span style="color:var(--blue);cursor:pointer" onclick="toast('Showing unmatched emails to link to contacts')">click to match</span></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- KANBAN VIEW (hidden initially) -->
+<div id="kanban-view" style="display:none;flex:1;overflow:hidden;flex-direction:column">
+  <div id="kanban"></div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title">New Lead</h3>
+      <svg viewBox="0 0 24 24" onclick="closeModal()"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── DATA ──
+const STAGES = ['New','Contacted','Qualified','Proposal','Negotiation','Closed Won','Closed Lost'];
+const STAGE_COLORS = {New:'#888780',Contacted:'#185FA5',Qualified:'#534AB7',Proposal:'#854F0B',Negotiation:'#A32D2D','Closed Won':'#3B6D11','Closed Lost':'#A32D2D'};
+const BADGE = {New:'bx',Contacted:'bb',Qualified:'bp',Proposal:'ba',Negotiation:'br','Closed Won':'bg','Closed Lost':'br'};
+
+let oppCounter = 1044;
+function nextOppId() { oppCounter++; return 'OPP-'+String(oppCounter).padStart(4,'0'); }
+
+const leads = [
+  {id:'L-1001',name:'BioPharm Inc.',contact:'Sarah Chen',role:'VP Procurement',email:'s.chen@biopharm.com',phone:'+1 212 555 0101',value:240000,stage:'Proposal',source:'Trade Show',owner:'JD',created:'2024-01-10',oppId:'OPP-2041',lastContact:'2024-01-17',company:'BioPharm Inc.',notes:'Key decision maker. Interested in Buffer Solution A and Acetonitrile. Q2 budget confirmed.',emails:[
+    {dir:'in',from:'Sarah Chen',subj:'RE: Q-2041 proposal follow-up',date:'Today 10:42',body:'Hi James, thanks for sending the proposal. The pricing looks competitive. We will need the delivery confirmed by Jan 31. Can you also include the CoA for the lots? Best, Sarah'},
+    {dir:'out',from:'James D.',subj:'Q-2041 proposal — IEMS Life Sciences',date:'Jan 15, 16:30',body:'Dear Sarah, please find attached our proposal Q-2041 for Buffer Solution A (50L) and Acetonitrile HPLC (20kg). Total value $240,000. Payment terms: Net 30. Let me know if you have any questions.'},
+    {dir:'in',from:'Sarah Chen',subj:'Initial inquiry — Buffer Solution A',date:'Jan 10, 09:20',body:'Hi, we are looking for a reliable supplier for Buffer Solution A. We saw you at the trade show last month. Could you send pricing for 50L? Thanks.'},
+  ],activities:[
+    {type:'email',title:'Email received — delivery confirmation',meta:'Today, 10:42 · Sarah Chen',color:'blue'},
+    {type:'call',title:'Discovery call — 30 min',meta:'Jan 15, 14:00 · James D.',note:'Confirmed Q2 budget $240k. Wants CoA with shipment. Follow up with formal proposal.',color:'green'},
+    {type:'email',title:'Proposal Q-2041 sent',meta:'Jan 15, 16:30 · James D.',color:'blue'},
+    {type:'meeting',title:'Trade show meeting — initial contact',meta:'Jan 08, 11:00 · James D.',note:'Met Sarah at BioPharma Expo. Strong interest in our buffer solutions.',color:'amber'},
+  ],calendar:[
+    {time:'Jan 20, 14:00',title:'Proposal review call',with:'Sarah Chen, James D.',type:'Teams'},
+    {time:'Jan 25, 10:00',title:'Technical Q&A — CoA review',with:'Sarah Chen, QA team',type:'Teams'},
+  ]},
+  {id:'L-1002',name:'MedDevice Corp.',contact:'Mark Patel',role:'Director Supply Chain',email:'m.patel@meddevice.com',phone:'+1 617 555 0188',value:95000,stage:'Contacted',source:'Website',owner:'LR',created:'2024-01-12',oppId:null,lastContact:'2024-01-16',company:'MedDevice Corp.',notes:'Inbound lead from website. Looking for Sterile Vials. Price-sensitive.',emails:[
+    {dir:'in',from:'Mark Patel',subj:'Sterile Vials pricing request',date:'Yesterday 09:15',body:'Hello, we found your website and are interested in Sterile Vials 10mL. We need approximately 5,000 units per month. Please send pricing and minimum order quantities.'},
+  ],activities:[
+    {type:'email',title:'Email received — pricing request',meta:'Yesterday, 09:15 · Mark Patel',color:'blue'},
+    {type:'note',title:'Lead created from website form',meta:'Jan 12, 08:00 · System',color:'gray'},
+  ],calendar:[]},
+  {id:'L-1003',name:'LabCorp Diagnostics',contact:'Dr. Amy Wu',role:'Chief Scientist',email:'a.wu@labcorp.com',phone:'+1 919 555 0144',value:580000,stage:'Proposal',source:'Referral',owner:'JD',created:'2024-01-14',oppId:'OPP-2044',lastContact:'2024-01-17',company:'LabCorp Diagnostics',notes:'High-value opportunity. Referred by PharmaTech. Needs API and sterile vials. Technical buyer.',emails:[
+    {dir:'in',from:'Dr. Amy Wu',subj:'RE: Quote Q-2044',date:'Today 09:15',body:'James, the quote looks good. Our legal team wants to review the terms. Can we schedule a call this week? Also — can you clarify the shelf life on the API lot?'},
+    {dir:'out',from:'James D.',subj:'Quote Q-2044 — Active Ingredient API-3001',date:'Jan 16, 14:00',body:'Dear Dr. Wu, please find attached quote Q-2044 for API-3001 (5kg × $18,000/kg = $90,000) plus Sterile Vials 10mL (10,000 units). Total: $580,000. Valid 30 days.'},
+  ],activities:[
+    {type:'email',title:'Email received — legal review request',meta:'Today, 09:15 · Dr. Amy Wu',color:'blue'},
+    {type:'call',title:'Qualification call — 45 min',meta:'Jan 15, 10:00 · James D.',note:'Technical discussion on API specifications. Strong fit. Requested formal quote.',color:'green'},
+    {type:'email',title:'Quote Q-2044 sent — $580k',meta:'Jan 16, 14:00 · James D.',color:'blue'},
+    {type:'note',title:'Inbound referral from PharmaTech Global',meta:'Jan 14, 09:00 · Elena Ross',color:'gray'},
+  ],calendar:[
+    {time:'Today, 14:00',title:'Proposal review — Q-2044',with:'Dr. Amy Wu, Lisa R., James D.',type:'Teams'},
+    {time:'Jan 22, 11:00',title:'Legal review call',with:'Dr. Amy Wu, Legal team',type:'Teams'},
+  ]},
+  {id:'L-1004',name:'GeneTech Solutions',contact:'Bob Singh',role:'COO',email:'b.singh@geneetch.com',phone:'+1 408 555 0176',value:125000,stage:'Negotiation',source:'Cold Outreach',owner:'LR',created:'2023-12-20',oppId:'OPP-2038',lastContact:'2024-01-15',company:'GeneTech Solutions',notes:'Long negotiation cycle. Price objection on vials. Consider volume discount.',emails:[
+    {dir:'in',from:'Bob Singh',subj:'Counter proposal — contract terms',date:'Yesterday 15:30',body:'Lisa, we appreciate the offer but our budget is capped at $110k. If you can match that with the same volume, we can sign by end of month. Let me know.'},
+    {dir:'out',from:'Lisa R.',subj:'Volume discount proposal — GeneTech',date:'Jan 14, 11:00',body:'Hi Bob, thank you for your continued interest. I am pleased to offer a 10% volume discount bringing the total to $112,500 for an 18-month supply agreement. Please see attached revised terms.'},
+  ],activities:[
+    {type:'email',title:'Counter proposal received — $110k cap',meta:'Yesterday, 15:30 · Bob Singh',color:'blue'},
+    {type:'email',title:'Volume discount proposal sent',meta:'Jan 14, 11:00 · Lisa R.',color:'blue'},
+    {type:'call',title:'Negotiation call — pricing discussion',meta:'Jan 12, 16:00 · Lisa R.',note:'Price objection. They want 15% discount. We offered 10%. Escalated to Manager.',color:'green'},
+  ],calendar:[
+    {time:'Jan 19, 15:00',title:'Final negotiation — pricing sign-off',with:'Bob Singh, Lisa R.',type:'Phone'},
+  ]},
+  {id:'L-1005',name:'PharmaTech Global',contact:'Elena Ross',role:'Procurement Lead',email:'e.ross@pharmatech.com',phone:'+1 302 555 0122',value:420000,stage:'Closed Won',source:'Conference',owner:'JD',created:'2023-11-05',oppId:'OPP-2031',lastContact:'2024-01-05',company:'PharmaTech Global',notes:'Existing customer. Annual contract renewed Jan 2024. Strong relationship.',emails:[],activities:[
+    {type:'note',title:'Annual contract renewed — $420k signed',meta:'Jan 05, 10:00 · James D.',color:'green'},
+    {type:'meeting',title:'Annual review meeting',meta:'Jan 04, 14:00 · James D.',note:'Excellent relationship. Client happy with service. Upsell opportunity for Clinical supply.',color:'amber'},
+  ],calendar:[]},
+  {id:'L-1006',name:'Apex Biologics',contact:'Dr. John Kim',role:'VP R&D',email:'j.kim@apexbio.com',phone:'+1 650 555 0133',value:310000,stage:'Qualified',source:'Trade Show',owner:'MP',created:'2024-01-16',oppId:'OPP-2045',lastContact:'2024-01-16',company:'Apex Biologics',notes:'New qualification. Strong technical fit. Needs GMP documentation package.',emails:[
+    {dir:'in',from:'Dr. John Kim',subj:'GMP documentation request',date:'Jan 16, 14:00',body:'Hi, following our call, could you send your GMP certification documents, CoA samples, and validation summary? We need these for our supplier qualification process.'},
+  ],activities:[
+    {type:'email',title:'GMP doc request received',meta:'Jan 16, 14:00 · Dr. John Kim',color:'blue'},
+    {type:'call',title:'Qualification call — 60 min',meta:'Jan 16, 10:00 · Mike P.',note:'Strong technical fit. Customer qualified. OPP-2045 auto-assigned. Needs GMP docs.',color:'green'},
+  ],calendar:[
+    {time:'Jan 23, 10:00',title:'GMP documentation review',with:'Dr. John Kim, QA team',type:'Teams'},
+  ]},
+  {id:'L-1007',name:'BioSynth Labs',contact:'Rachel Turner',role:'Purchasing Manager',email:'r.turner@biosynth.com',phone:'+1 415 555 0197',value:78000,stage:'New',source:'LinkedIn',owner:'MP',created:'2024-01-17',oppId:null,lastContact:null,company:'BioSynth Labs',notes:'Cold inbound from LinkedIn. Early stage.',emails:[],activities:[
+    {type:'note',title:'Lead created — LinkedIn inbound',meta:'Today, 08:00 · System',color:'gray'},
+  ],calendar:[]},
+  {id:'L-1008',name:'CellTech Pharma',contact:'David Nguyen',role:'Director Operations',email:'d.nguyen@celltech.com',phone:'+1 713 555 0154',value:195000,stage:'New',source:'Website',owner:'LR',created:'2024-01-17',oppId:null,lastContact:null,company:'CellTech Pharma',notes:'Website inquiry. Interested in bulk API.',emails:[],activities:[
+    {type:'note',title:'Lead created — website form',meta:'Today, 09:30 · System',color:'gray'},
+  ],calendar:[]},
+  {id:'L-1009',name:'NovaBio Research',contact:'Amanda Clarke',role:'Lab Manager',email:'a.clarke@novabio.com',phone:'+1 312 555 0111',value:45000,stage:'Contacted',source:'Cold Outreach',owner:'JD',created:'2024-01-13',oppId:null,lastContact:'2024-01-14',company:'NovaBio Research',notes:'Small lab, potential for recurring reagent orders.',emails:[
+    {dir:'out',from:'James D.',subj:'IEMS Life Sciences — product catalogue',date:'Jan 14, 10:00',body:'Hi Amanda, following our intro call, please find our product catalogue attached. Let me know if you would like a quote for any items.'},
+  ],activities:[
+    {type:'email',title:'Catalogue sent',meta:'Jan 14, 10:00 · James D.',color:'blue'},
+    {type:'call',title:'Cold call — 15 min',meta:'Jan 13, 11:30 · James D.',note:'Warm reception. Sent catalogue. Follow up in 2 weeks.',color:'green'},
+  ],calendar:[]},
+  {id:'L-1010',name:'TrialMed Inc.',contact:'Chris Evans',role:'Clinical Supply Director',email:'c.evans@trialmed.com',phone:'+1 617 555 0166',value:680000,stage:'Qualified',source:'Referral',owner:'JD',created:'2024-01-15',oppId:'OPP-2046',lastContact:'2024-01-16',company:'TrialMed Inc.',notes:'Clinical trial supply opportunity. Phase III. High value, long term.',emails:[],activities:[
+    {type:'call',title:'Qualification call — 45 min',meta:'Jan 16, 15:00 · James D.',note:'Phase III trial. 18 months supply needed. OPP-2046 auto-assigned. Send clinical supply proposal.',color:'green'},
+  ],calendar:[{time:'Jan 21, 14:00',title:'Clinical supply proposal review',with:'Chris Evans, James D.',type:'Teams'}]},
+  {id:'L-1011',name:'AlphaGen Sciences',contact:'Mei Zhang',role:'Supply Chain Manager',email:'m.zhang@alphagen.com',phone:'+1 206 555 0187',value:160000,stage:'New',source:'Cold Outreach',owner:'MP',created:'2024-01-17',oppId:null,lastContact:null,company:'AlphaGen Sciences',notes:'Outbound campaign response.',emails:[],activities:[{type:'note',title:'Lead created — outbound campaign',meta:'Today, 07:00 · System',color:'gray'}],calendar:[]},
+  {id:'L-1012',name:'PharmaCore Ltd.',contact:'Steven Blake',role:'VP Procurement',email:'s.blake@pharmacore.com',phone:'+1 617 555 0199',value:290000,stage:'Qualified',source:'Trade Show',owner:'LR',created:'2024-01-09',oppId:'OPP-2040',lastContact:'2024-01-15',company:'PharmaCore Ltd.',notes:'Strong interest in full API + vials package.',emails:[],activities:[
+    {type:'call',title:'Qualification call — 30 min',meta:'Jan 15, 09:00 · Lisa R.',note:'Good fit. Multi-product interest. OPP-2040 assigned.',color:'green'},
+  ],calendar:[]},
+];
+
+let filteredLeads = [...leads];
+let curLead = null;
+let curTab = 'overview';
+let curView = 'list';
+
+function stageBadge(s){return`<span class="badge ${BADGE[s]||'bx'}">${s}</span>`;}
+function fmtVal(v){return v>=1000000?'$'+(v/1000000).toFixed(1)+'M':v>=1000?'$'+(v/1000).toFixed(0)+'k':'$'+v;}
+function initials(name){return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+
+// ── RENDER LIST ──
+function renderList(){
+  updateCounts();
+  const body=document.getElementById('list-body');
+  if(!filteredLeads.length){body.innerHTML='<div style="padding:24px;text-align:center;color:var(--text3);font-size:12px">No leads match this filter</div>';return;}
+  body.innerHTML=filteredLeads.map((l,i)=>`
+    <div class="lrow ${curLead&&curLead.id===l.id?'sel':''}" onclick="selectLead('${l.id}')">
+      ${l.oppId?`<div class="lr-opp">${l.oppId}</div>`:''}
+      <div class="lr-name">${l.name}</div>
+      <div class="lr-sub">${l.contact} · ${l.role}</div>
+      <div class="lr-meta">${stageBadge(l.stage)}<span class="lr-val">${fmtVal(l.value)}</span></div>
+    </div>`).join('');
+}
+
+function updateCounts(){
+  const all=leads.length;
+  document.getElementById('cnt-all').textContent=all;
+  STAGES.forEach(s=>{
+    const el=document.getElementById('cnt-'+s);
+    if(el){const c=leads.filter(l=>l.stage===s).length;el.textContent=c;el.className='ps-count'+(c>0?' has':'');}
+  });
+}
+
+// ── SELECT LEAD ──
+function selectLead(id){
+  curLead=leads.find(l=>l.id===id);
+  if(!curLead)return;
+  document.querySelectorAll('.lrow').forEach(r=>r.classList.remove('sel'));
+  const rows=document.querySelectorAll('.lrow');
+  const idx=filteredLeads.findIndex(l=>l.id===id);
+  if(rows[idx])rows[idx].classList.add('sel');
+  setTab(curTab,null,true);
+  document.getElementById('dheader').style.display='block';
+  renderHeader();
+  renderTab(curTab);
+}
+
+function renderHeader(){
+  const l=curLead;
+  document.getElementById('dheader').innerHTML=`
+    <div class="dh-row">
+      <div class="dh-avatar">${initials(l.name)}</div>
+      <div class="dh-info">
+        <div class="dh-name">${l.name}</div>
+        <div class="dh-sub">${l.contact} · ${l.role} · <a href="mailto:${l.email}">${l.email}</a> · ${l.phone}</div>
+        <div class="dh-badges">
+          ${stageBadge(l.stage)}
+          <span class="badge bx">${fmtVal(l.value)}</span>
+          <span class="badge bx">${l.source}</span>
+          ${l.oppId?`<span class="opp-id">${l.oppId}</span>`:'<button class="dact" style="padding:2px 8px;font-size:10px" onclick="assignOpp()">+ Assign Opp ID</button>'}
+        </div>
+      </div>
+    </div>
+    <div class="dacts">
+      <button class="dact outlook" onclick="showCompose('${l.email}','${l.contact}')">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Email via Outlook
+      </button>
+      <button class="dact primary" onclick="showModal('advance-stage')">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>Advance Stage
+      </button>
+      <button class="dact" onclick="showModal('log-call')">
+        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>Log Call
+      </button>
+      <button class="dact" onclick="showModal('task')">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Add Task
+      </button>
+      <button class="dact" onclick="showModal('schedule-meeting')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Schedule Meeting
+      </button>
+      <button class="dact" onclick="showModal('create-quote')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>Create Quote
+      </button>
+    </div>`;
+}
+
+// ── TABS ──
+function setTab(tab, el, skipRender){
+  curTab=tab;
+  document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('act'));
+  if(el) el.classList.add('act');
+  else document.querySelectorAll('.dtab').forEach(t=>{if(t.textContent.toLowerCase().startsWith(tab.toLowerCase()))t.classList.add('act');});
+  if(!skipRender && curLead) renderTab(tab);
+}
+
+function renderTab(tab){
+  const l=curLead;
+  if(!l) return;
+  const body=document.getElementById('dbody');
+  if(tab==='overview'){
+    const si=STAGES.indexOf(l.stage);
+    const segs=STAGES.slice(0,-1).map((s,i)=>`<div class="stage-seg ${i<si?'done':i===si?'cur':''}" title="${s}"></div>`).join('');
+    const lbls=STAGES.slice(0,-1).map((s,i)=>`<div class="stage-lbl ${i===si?'cur':''}">${s}</div>`).join('');
+    body.innerHTML=`
+      <div class="dsec"><div class="dslabel">Pipeline Stage <div class="dslabel-line"></div></div>
+        <div class="stage-labels">${lbls}</div>
+        <div class="stage-bar">${segs}</div>
+      </div>
+      <div class="dsec"><div class="dslabel">Account Details <div class="dslabel-line"></div></div>
+        <div class="dgrid">
+          <div class="dfield"><div class="dfkey">Company</div><div class="dfval">${l.company}</div></div>
+          <div class="dfield"><div class="dfkey">Contact</div><div class="dfval">${l.contact}</div></div>
+          <div class="dfield"><div class="dfkey">Role</div><div class="dfval">${l.role}</div></div>
+          <div class="dfield"><div class="dfkey">Email</div><div class="dfval"><a href="mailto:${l.email}">${l.email}</a></div></div>
+          <div class="dfield"><div class="dfkey">Phone</div><div class="dfval">${l.phone}</div></div>
+          <div class="dfield"><div class="dfkey">Last Contact</div><div class="dfval">${l.lastContact||'Not yet contacted'}</div></div>
+          <div class="dfield"><div class="dfkey">Opportunity Value</div><div class="dfval">${fmtVal(l.value)}</div></div>
+          <div class="dfield"><div class="dfkey">Lead Source</div><div class="dfval">${l.source}</div></div>
+          <div class="dfield"><div class="dfkey">Opportunity ID</div><div class="dfval">${l.oppId||'<span style="color:var(--text3)">Not assigned</span>'}</div></div>
+          <div class="dfield"><div class="dfkey">Owner</div><div class="dfval">${l.owner==='JD'?'James D.':l.owner==='LR'?'Lisa R.':'Mike P.'}</div></div>
+          <div class="dfield"><div class="dfkey">Created</div><div class="dfval">${l.created}</div></div>
+        </div>
+      </div>
+      <div class="dsec"><div class="dslabel">Notes <div class="dslabel-line"></div></div>
+        <div class="rcbox" style="background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--text2);line-height:1.6">${l.notes}</div>
+      </div>
+      <div class="dsec"><div class="dslabel">Quotes & Orders <div class="dslabel-line"></div></div>
+        ${l.oppId?`<table class="dt"><tr><th>Ref</th><th>Description</th><th>Value</th><th>Status</th></tr>
+          <tr><td style="font-family:monospace">${l.oppId}</td><td>${l.company} — main opportunity</td><td>${fmtVal(l.value)}</td><td>${stageBadge(l.stage)}</td></tr></table>`:
+        `<div style="padding:12px;text-align:center;color:var(--text3);font-size:12px;border:1px solid var(--border);border-radius:var(--r);background:#fff">No quotes yet — <span style="color:var(--blue);cursor:pointer" onclick="showModal('create-quote')">Create Quote</span></div>`}
+      </div>`;
+  } else if(tab==='emails'){
+    const syncNote=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 12px;background:var(--green2);border-radius:var(--r);font-size:11px;color:var(--green)"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none"><path d="M20 6L9 17l-5-5"/></svg>Outlook synced · ${l.emails.length} email${l.emails.length!==1?'s':''} with ${l.contact}</div>`;
+    body.innerHTML=`<div class="dsec"><div class="dslabel">Email Thread — ${l.contact} <div class="dslabel-line"></div>
+      <button class="dact" onclick="showCompose('${l.email}','${l.contact}')" style="margin-left:auto;padding:3px 10px;font-size:10px"><svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;stroke-width:1.5;fill:none"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4z"/></svg> Compose</button>
+    </div>
+    ${syncNote}
+    ${l.emails.length?`<div class="email-thread">${l.emails.map((e,i)=>`
+      <div class="email-item">
+        <div class="email-header" onclick="toggleEmail(this)">
+          <div class="email-dir ${e.dir}"><svg viewBox="0 0 24 24">${e.dir==='out'?'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>':'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>'}</svg></div>
+          <span class="email-from">${e.from}</span>
+          <span class="email-date">${e.date}</span>
+        </div>
+        <div class="email-subject">${e.subj}</div>
+        <div class="email-body ${i===0?'open':''}">${e.body}</div>
+      </div>`).join('')}</div>`:`<div style="padding:24px;text-align:center;color:var(--text3);font-size:12px;border:1px solid var(--border);border-radius:var(--r);background:#fff">No emails yet with ${l.contact}<br><span style="color:var(--blue);cursor:pointer" onclick="showCompose('${l.email}','${l.contact}')">Send first email via Outlook</span></div>`}
+    </div>`;
+  } else if(tab==='activity'){
+    body.innerHTML=`<div class="dsec"><div class="dslabel">Activity Timeline <div class="dslabel-line"></div>
+      <button class="dact" onclick="showModal('log-call')" style="margin-left:auto;padding:3px 10px;font-size:10px">+ Log Activity</button>
+    </div>
+    <div class="timeline">${l.activities.map(a=>`
+      <div class="tl">
+        <div class="tl-dot ${a.color}"></div>
+        <div class="tl-body">
+          <div class="tl-title">${a.title}</div>
+          <div class="tl-meta">${a.meta}</div>
+          ${a.note?`<div class="tl-note">${a.note}</div>`:''}
+        </div>
+      </div>`).join('')}
+    </div></div>`;
+  } else if(tab==='calendar'){
+    body.innerHTML=`<div class="dsec"><div class="dslabel">Scheduled Meetings — Outlook Calendar <div class="dslabel-line"></div>
+      <button class="dact" onclick="showModal('schedule-meeting')" style="margin-left:auto;padding:3px 10px;font-size:10px">+ Schedule</button>
+    </div>
+    ${l.calendar.length?`<div class="cal-slots">${l.calendar.map(c=>`
+      <div class="cal-item">
+        <div class="cal-time">${c.time}</div>
+        <div class="cal-info"><div class="cal-title">${c.title}</div><div class="cal-sub">${c.type} · ${c.with}</div></div>
+        <button class="cal-join" onclick="toast('Opening Teams/Calendar...')">Join</button>
+      </div>`).join('')}</div>`:
+    `<div style="padding:24px;text-align:center;color:var(--text3);font-size:12px;border:1px solid var(--border);border-radius:var(--r);background:#fff">No meetings scheduled<br><span style="color:var(--blue);cursor:pointer" onclick="showModal('schedule-meeting')">Schedule via Outlook</span></div>`}
+    </div>`;
+  } else if(tab==='documents'){
+    body.innerHTML=`<div class="dsec"><div class="dslabel">Documents <div class="dslabel-line"></div>
+      <button class="dact" onclick="toast('Upload from OneDrive or local')" style="margin-left:auto;padding:3px 10px;font-size:10px">+ Upload</button>
+    </div>
+    <table class="dt"><tr><th>Document</th><th>Type</th><th>Date</th><th>Action</th></tr>
+      ${l.oppId?`<tr><td>${l.oppId}_Proposal.pdf</td><td>Proposal</td><td>${l.lastContact||l.created}</td><td><span style="color:var(--blue);cursor:pointer;font-size:11px" onclick="toast('Opening document...')">Open</span></td></tr>
+      <tr><td>${l.oppId}_NDA.docx</td><td>NDA</td><td>${l.created}</td><td><span style="color:var(--blue);cursor:pointer;font-size:11px" onclick="toast('Opening document...')">Open</span></td></tr>`
+      :''}
+      <tr><td>${l.name.replace(/\s/g,'_')}_Profile.pdf</td><td>Account Profile</td><td>${l.created}</td><td><span style="color:var(--blue);cursor:pointer;font-size:11px" onclick="toast('Opening document...')">Open</span></td></tr>
+    </table></div>`;
+  }
+}
+
+// ── EMAIL TOGGLE ──
+function toggleEmail(el){el.nextElementSibling.nextElementSibling.classList.toggle('open');}
+
+// ── KANBAN ──
+function renderKanban(){
+  const kb=document.getElementById('kanban');
+  const cols=STAGES.filter(s=>s!=='Closed Lost');
+  kb.innerHTML=cols.map(s=>{
+    const cards=leads.filter(l=>l.stage===s);
+    const total=cards.reduce((a,l)=>a+l.value,0);
+    return`<div class="kol">
+      <div class="kol-head"><div class="ps-dot" style="background:${STAGE_COLORS[s]};width:8px;height:8px;border-radius:50%;flex-shrink:0"></div>${s}<span class="kol-val">${fmtVal(total)}</span><span class="kol-count">${cards.length}</span></div>
+      ${cards.map(l=>`<div class="kcard" onclick="selectLeadKanban('${l.id}')">
+        <div class="kcard-name">${l.name}</div>
+        <div class="kcard-company">${l.contact}</div>
+        ${l.oppId?`<div style="font-size:9px;font-family:monospace;color:var(--text3);margin-bottom:4px">${l.oppId}</div>`:''}
+        <div class="kcard-foot"><span class="kcard-val">${fmtVal(l.value)}</span><div class="kcard-owner">${l.owner}</div></div>
+      </div>`).join('')}
+      <div style="text-align:center;margin-top:6px"><button style="font-size:10px;padding:4px 10px;border:1px dashed var(--border2);border-radius:var(--r);background:none;cursor:pointer;color:var(--text3);width:100%;font-family:inherit" onclick="showModal('new-lead')">+ Add</button></div>
+    </div>`;
+  }).join('');
+}
+
+function selectLeadKanban(id){
+  setView('list');
+  setTimeout(()=>selectLead(id),50);
+}
+
+// ── VIEWS ──
+function setView(v){
+  curView=v;
+  document.getElementById('rb-list').classList.toggle('act',v==='list');
+  document.getElementById('rb-kanban').classList.toggle('act',v==='kanban');
+  document.getElementById('main').style.display=v==='list'?'flex':'none';
+  document.getElementById('kanban-view').style.display=v==='kanban'?'flex':'none';
+  if(v==='kanban') renderKanban();
+  else renderList();
+}
+
+// ── FILTER ──
+function filterStage(stage, el){
+  document.querySelectorAll('.ps-item').forEach(e=>e.classList.remove('act'));
+  el.classList.add('act');
+  filteredLeads = stage==='all'?[...leads]:leads.filter(l=>l.stage===stage);
+  document.getElementById('list-title').textContent=(stage==='all'?'All Leads':stage)+' ('+filteredLeads.length+')';
+  curLead=null;
+  renderList();
+  document.getElementById('dheader').style.display='none';
+  document.getElementById('dbody').innerHTML='<div style="padding:40px;text-align:center;color:var(--text3);font-size:12px">Select a lead to view details</div>';
+}
+
+// ── SEARCH ──
+function globalSearch(q){
+  if(!q){filteredLeads=[...leads];}
+  else{const ql=q.toLowerCase();filteredLeads=leads.filter(l=>l.name.toLowerCase().includes(ql)||l.contact.toLowerCase().includes(ql)||l.email.toLowerCase().includes(ql)||(l.oppId&&l.oppId.toLowerCase().includes(ql))||(l.company&&l.company.toLowerCase().includes(ql)));}
+  document.getElementById('list-title').textContent=q?`Results (${filteredLeads.length})`:`All Leads (${leads.length})`;
+  renderList();
+}
+
+// ── SORT ──
+function setSortActive(el, by){
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('act'));
+  el.classList.add('act');
+  if(by==='name') filteredLeads.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(by==='value') filteredLeads.sort((a,b)=>b.value-a.value);
+  else if(by==='date') filteredLeads.sort((a,b)=>b.created.localeCompare(a.created));
+  renderList();
+}
+
+// ── OPP ID ──
+function assignOpp(){
+  if(!curLead) return;
+  if(curLead.oppId){toast('Opportunity ID already assigned: '+curLead.oppId);return;}
+  const id=nextOppId();
+  curLead.oppId=id;
+  renderHeader();
+  renderTab(curTab);
+  renderList();
+  toast('✓ Opportunity ID '+id+' auto-assigned to '+curLead.name);
+}
+
+// ── MODALS ──
+function showModal(type){
+  document.getElementById('modal-overlay').classList.add('show');
+  const title=document.getElementById('modal-title');
+  const body=document.getElementById('modal-body');
+  const foot=document.getElementById('modal-foot');
+  const nextOpp='OPP-'+String(oppCounter+1).padStart(4,'0');
+
+  if(type==='new-lead'||type==='new-contact'){
+    title.textContent=type==='new-lead'?'New Lead':'New Contact';
+    body.innerHTML=`
+      ${type==='new-lead'?`<div class="opp-preview"><div class="opp-lbl">Auto-assigned Opportunity ID</div><div class="opp-num">${nextOpp}</div></div>`:''}
+      <div class="form-2col">
+        <div class="form-row"><label>First Name *</label><input placeholder="First name"></div>
+        <div class="form-row"><label>Last Name *</label><input placeholder="Last name"></div>
+      </div>
+      <div class="form-row"><label>Company / Account *</label><input placeholder="Company name"></div>
+      <div class="form-row"><label>Job Title</label><input placeholder="e.g. VP Procurement"></div>
+      <div class="form-2col">
+        <div class="form-row"><label>Email *</label><input type="email" placeholder="Work email"></div>
+        <div class="form-row"><label>Phone</label><input placeholder="+1 ..."></div>
+      </div>
+      <div class="form-2col">
+        <div class="form-row"><label>Pipeline Stage</label><select>${STAGES.map(s=>`<option>${s}</option>`).join('')}</select></div>
+        <div class="form-row"><label>Lead Source</label><select><option>Trade Show</option><option>Website</option><option>Referral</option><option>Cold Outreach</option><option>LinkedIn</option><option>Conference</option><option>Inbound Call</option></select></div>
+      </div>
+      <div class="form-2col">
+        <div class="form-row"><label>Estimated Value ($)</label><input type="number" placeholder="0"></div>
+        <div class="form-row"><label>Assigned To</label><select><option>James D.</option><option>Lisa R.</option><option>Mike P.</option></select></div>
+      </div>
+      <div class="form-row"><label>Notes</label><textarea placeholder="Add notes about this lead..."></textarea></div>`;
+    foot.innerHTML=`<button class="dact" onclick="closeModal()">Cancel</button><button class="dact primary" onclick="saveNewLead('${type==='new-lead'?nextOpp:null}')">Save & Open ↗</button>`;
+  } else if(type==='new-opp'){
+    title.textContent='New Opportunity';
+    body.innerHTML=`
+      <div class="opp-preview"><div class="opp-lbl">Auto-assigned Opportunity ID</div><div class="opp-num">${nextOpp}</div></div>
+      <div class="form-row"><label>Account *</label><select><option>Select account...</option>${leads.map(l=>`<option>${l.name}</option>`).join('')}</select></div>
+      <div class="form-row"><label>Opportunity Name *</label><input placeholder="e.g. Q1 2024 API Supply"></div>
+      <div class="form-2col">
+        <div class="form-row"><label>Value ($) *</label><input type="number" placeholder="0"></div>
+        <div class="form-row"><label>Close Date</label><input type="date"></div>
+      </div>
+      <div class="form-2col">
+        <div class="form-row"><label>Stage</label><select>${STAGES.map(s=>`<option>${s}</option>`).join('')}</select></div>
+        <div class="form-row"><label>Probability %</label><input type="number" min="0" max="100" placeholder="50"></div>
+      </div>
+      <div class="form-row"><label>Description</label><textarea placeholder="Opportunity details..."></textarea></div>`;
+    foot.innerHTML=`<button class="dact" onclick="closeModal()">Cancel</button><button class="dact primary" onclick="toast('Opportunity ${nextOpp} created');oppCounter++;closeModal()">Create Opportunity</button>`;
+  } else if(type==='advance-stage'){
+    const l=curLead;
+    const si=STAGES.indexOf(l?l.stage:'New');
+    title.textContent='Advance Pipeline Stage';
+    body.innerHTML=`<p style="font-size:12px;color:var(--text2);margin-bottom:12px">Moving <strong>${l?l.name:'lead'}</strong> to next stage${l&&l.stage!=='Closed Won'&&l.stage!=='Closed Lost'?` — <strong>${STAGES[si+1]||'Closed Won'}</strong>`:' — already at final stage'}.</p>
+      ${!l.oppId&&si>=1?`<div class="opp-preview"><div class="opp-lbl">Opportunity ID will be auto-assigned</div><div class="opp-num">${nextOpp}</div></div>`:''}
+      <div class="form-row"><label>Advance to</label><select id="stage-sel">${STAGES.map((s,i)=>`<option ${i===si+1?'selected':''} ${i<=si?'disabled':''} value="${s}">${s}</option>`).join('')}</select></div>
+      <div class="form-row"><label>Notes</label><textarea placeholder="Add stage transition notes..."></textarea></div>`;
+    foot.innerHTML=`<button class="dact" onclick="closeModal()">Cancel</button><button class="dact primary" onclick="doAdvanceStage()">Advance Stage ↗</button>`;
+  } else if(type==='log-call'){
+    title.textContent='Log Call / Activity';
+    body.innerHTML=`
+      <div class="form-row"><label>Activity Type</label><select><option>Call</option><option>Meeting</option><option>Note</option><option>Email</option><option>Demo</option></select></div>
+      <div class="form-row"><label>Subject *</label><input placeholder="e.g. Discovery call — 30 min" ${curLead?`value="Call with ${curLead.contact}"`:''}>
+      </div>
+      <div class="form-2col">
+        <div class="form-row"><label>Date</label><input type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+        <div class="form-row"><label>Duration</label><select><option>15 min</option><option>30 min</option><option selected>45 min</option><option>60 min</option><option>90 min</option></select></div>
+      </div>
+      <div class="form-row"><label>Notes / Outcome *</label><textarea placeholder="What was discussed? Next steps?"></textarea></div>`;
+    foot.innerHTML=`<button class="dact" onclick="closeModal()">Cancel</button><button class="dact primary" onclick="saveActivity()">Log Activity</button>`;
+  } else if(type==='schedule-meeting'){
+    title.textContent='Schedule Meeting via Outlook';
+    body.innerHTML=`
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--blue3);border-radius:var(--r);font-size:11px;color:var(--blue);margin-bottom:12px"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;stroke-width:1.5;fill:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>This will create a calendar event in Outlook and send an invite to the contact.</div>
+      <div class="form-row"><label>Meeting Title *</label><input placeholder="e.g. Proposal review call" ${curLead?`value="Call with ${curLead.contact} — ${curLead.name}"`:''}>
+      </div>
+      <div class="form-row"><label>Invitees</label><input placeholder="emails..." ${curLead?`value="${curLead.email}"`:''}>
+      </div>
+      <div class="form-2col">
+        <div class="form-row"><label>Date *</label><input type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+        <div class="form-row"><label>Time</label><input type="time" value="10:00"></div>
+      </div>
+      <div class="form-2col">
+        <div class="form-row"><label>Duration</label><select><option>30 min</option><option selected>60 min</option><option>90 min</option><option>120 min</option></select></div>
+        <div class="form-row"><label>Meeting Type</label><select><option selected>Microsoft Teams</option><option>Phone</option><option>In Person</option></select></div>
+      </div>
+      <div class="form-row"><label>Agenda / Notes</label><textarea placeholder="Meeting agenda..."></textarea></div>`;
+    foot.innerHTML=`<button class="dact" onclick="closeModal()">Cancel</button><button class="dact outlook" onclick="saveMeeting()"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;stroke-width:1.5;fill:none"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Create in Outlook Calendar</button>`;
+  } else if(type==='create-quote'){
+    title.textContent='Create Quote / Proposal';
+    const qNum='Q-'+String(Math.floor(Math.random()*1000)+2050);
+    body.innerHTML=`
+      <div class="opp-preview"><div class="opp-lbl">Quote Reference</div><div class="opp-num">${qNum}</div></div>
+      <div class="form-row"><label>Account *</label><input value="${curLead?curLead.name:''}"></div>
+      <div class="form-row"><label>Opportunity</label><input value="${curLead&&curLead.oppId?curLead.oppId:''}"></div>
+      <div class="form-2col">
+        <div class="form-row"><label>Valid Until</label><input type="date"></div>
+        <div class="form-row"><label>Payment Terms</label><select><option>Net 30</option><option>Net 60</option><option>Net 90</option><option>Prepaid</option></select></div>
+      </div>
+      <div class="form-row"><label>Line Items</label>
+        <table style="width:100%;font-size:11px;border-collapse:collapse;border:1px solid var(--border);border-radius:var(--r);overflow:hidden">
+          <tr style="background:var(--bg3)"><th style="padding:6px 8px;text-align:left;font-size:10px">Product/Service</th><th style="padding:6px 8px;text-align:left;font-size:10px">Qty</th><th style="padding:6px 8px;text-align:left;font-size:10px">Unit Price</th></tr>
+          <tr><td style="padding:6px 8px"><input style="width:100%;border:none;font-size:11px;font-family:inherit" placeholder="Product..."></td><td style="padding:6px 8px"><input style="width:60px;border:none;font-size:11px;font-family:inherit" placeholder="1"></td><td style="padding:6px 8px"><input style="width:80px;border:none;font-size:11px;font-family:inherit" placeholder="$0"></td></tr>
+        </table>
+      </div>
+      <div class="form-row"><label>Notes</label><textarea placeholder="Additional terms or notes..."></textarea></div>`;
+    foot.innerHTML=`<button class="dact" onclick="closeModal()">Cancel</button><button class="dact" onclick="toast('${qNum} saved as draft')">Save Draft</button><button class="dact primary" onclick="toast('${qNum} sent via Outlook to ${curLead?curLead.email:'contact'}');closeModal()">Send via Outlook ↗</button>`;
+  } else if(type==='task'){
+    title.textContent='Add Task';
+    body.innerHTML=`
+      <div class="form-row"><label>Task *</label><input placeholder="e.g. Follow up on proposal"></div>
+      <div class="form-2col">
+        <div class="form-row"><label>Due Date *</label><input type="date" value="${new Date(Date.now()+86400000*3).toISOString().split('T')[0]}"></div>
+        <div class="form-row"><label>Priority</label><select><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+      </div>
+      <div class="form-row"><label>Assign To</label><select><option>James D.</option><option>Lisa R.</option><option>Mike P.</option></select></div>
+      <div class="form-row"><label>Notes</label><textarea placeholder="Task details..."></textarea></div>`;
+    foot.innerHTML=`<button class="dact" onclick="closeModal()">Cancel</button><button class="dact primary" onclick="toast('Task created and assigned');closeModal()">Create Task</button>`;
+  } else if(type==='settings'){
+    title.textContent='CRM Settings';
+    body.innerHTML=`
+      <div style="font-size:13px;font-weight:600;margin-bottom:12px;color:var(--text)">Microsoft 365 Integration</div>
+      <div class="form-row"><label>Tenant ID</label><input placeholder="your-tenant.onmicrosoft.com" value="iems.onmicrosoft.com"></div>
+      <div class="form-row"><label>Client ID (App Registration)</label><input placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></div>
+      <div class="form-row"><label>Redirect URI</label><input value="${window.location.origin}" readonly style="background:var(--bg)"></div>
+      <div style="background:var(--blue3);border-radius:var(--r);padding:10px 12px;font-size:11px;color:var(--blue);margin:12px 0;line-height:1.6">
+        <strong>Permissions required:</strong> Mail.Read, Mail.Send, Calendars.ReadWrite, Contacts.Read, User.Read<br>
+        Register this app in <a href="https://portal.azure.com" style="color:var(--blue2)" target="_blank">Azure AD App Registrations</a> and paste the Client ID above.
+      </div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:12px;color:var(--text)">Sync Settings</div>
+      <div class="form-row"><label>Email Sync Direction</label><select><option selected>Bidirectional</option><option>Inbound only</option><option>Outbound only</option></select></div>
+      <div class="form-row"><label>Auto-log emails to CRM</label><select><option selected>Yes — all contacts</option><option>Yes — matched contacts only</option><option>No</option></select></div>
+      <div class="form-row"><label>Calendar sync</label><select><option selected>Bidirectional</option><option>CRM → Outlook only</option><option>Outlook → CRM only</option></select></div>`;
+    foot.innerHTML=`<button class="dact" onclick="closeModal()">Cancel</button><button class="dact outlook" onclick="toast('Connecting to Microsoft 365... Open Azure portal to complete setup');closeModal()">Connect Microsoft 365</button>`;
+  }
+}
+
+function doAdvanceStage(){
+  if(!curLead) return;
+  const sel=document.getElementById('stage-sel');
+  const newStage=sel?sel.value:STAGES[STAGES.indexOf(curLead.stage)+1];
+  if(!newStage){toast('Already at final stage');return;}
+  curLead.stage=newStage;
+  if(!curLead.oppId && STAGES.indexOf(newStage)>=1){
+    curLead.oppId=nextOppId();
+    toast('✓ Stage → '+newStage+' · Opportunity ID '+curLead.oppId+' auto-assigned');
+  } else {
+    toast('✓ Stage advanced to '+newStage);
+  }
+  closeModal();
+  renderHeader();
+  renderTab(curTab);
+  renderList();
+  updateCounts();
+}
+
+function saveNewLead(autoOppId){
+  const id='L-'+String(1100+leads.length).padStart(4,'0');
+  const name=document.querySelector('#modal-body input')?.value||'New Lead';
+  const opp=autoOppId?nextOppId():null;
+  if(opp) oppCounter++;
+  leads.unshift({id,name:name||'New Lead',contact:'—',role:'—',email:'',phone:'',value:0,stage:'New',source:'Manual',owner:'JD',created:new Date().toISOString().split('T')[0],oppId:opp,lastContact:null,company:name||'New Lead',notes:'',emails:[],activities:[{type:'note',title:'Lead created',meta:'Today · Manual entry',color:'gray'}],calendar:[]});
+  filteredLeads=[...leads];
+  renderList();
+  closeModal();
+  toast('✓ Lead created'+(opp?' · Opp ID '+opp+' assigned':''));
+}
+
+function saveActivity(){
+  if(!curLead) return;
+  const subj=document.querySelectorAll('#modal-body input')[1]?.value||'Activity logged';
+  curLead.activities.unshift({type:'call',title:subj,meta:'Today · Just now',color:'green'});
+  curLead.lastContact=new Date().toISOString().split('T')[0];
+  closeModal();
+  if(curTab==='activity') renderTab('activity');
+  toast('✓ Activity logged');
+}
+
+function saveMeeting(){
+  const title=document.querySelector('#modal-body input')?.value||'Meeting';
+  if(curLead){
+    curLead.calendar.unshift({time:'Scheduled',title,with:curLead.contact,type:'Teams'});
+    curLead.activities.unshift({type:'meeting',title:'Meeting scheduled: '+title,meta:'Today · James D.',color:'amber'});
+  }
+  closeModal();
+  toast('✓ Meeting created in Outlook Calendar — invite sent');
+}
+
+function closeModal(e){
+  if(e&&e.target!==document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+// ── COMPOSE ──
+function showCompose(to, name){
+  const email=to||'';
+  const nm=name||'';
+  const opp=curLead&&curLead.oppId?' ['+curLead.oppId+']':'';
+  document.getElementById('modal-overlay').classList.add('show');
+  document.getElementById('modal-title').textContent='Compose Email — Outlook';
+  document.getElementById('modal-body').innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#EFF6FC;border-radius:var(--r);font-size:11px;color:#0078d4;margin-bottom:12px">
+      <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;stroke-width:1.5;fill:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+      Sending via Microsoft 365 · Email will be logged to CRM automatically
+    </div>
+    <div class="compose-box">
+      <div class="compose-head"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>New Message</div>
+      <div class="compose-field"><label>To</label><input value="${email}" placeholder="recipient@company.com"></div>
+      <div class="compose-field"><label>CC</label><input placeholder="cc@company.com"></div>
+      <div class="compose-field"><label>Subject</label><input value="${nm?'RE: '+nm+opp+' — IEMS Life Sciences':''}" placeholder="Subject"></div>
+      <div class="compose-body"><textarea placeholder="Write your message...">${nm?'Dear '+nm+',\n\n':''}${opp?'Reference: '+opp+'\n\n':''}</textarea></div>
+      <div class="compose-footer">
+        <button class="dact" onclick="toast('Attachment added — OneDrive picker')"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;stroke-width:1.5;fill:none"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg> Attach</button>
+        <button class="dact" onclick="toast('Template inserted')"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;stroke-width:1.5;fill:none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Template</button>
+      </div>
+    </div>`;
+  document.getElementById('modal-foot').innerHTML=`<button class="dact" onclick="closeModal()">Discard</button><button class="dact" onclick="toast('Email saved as draft in Outlook');closeModal()">Save Draft</button><button class="dact outlook" onclick="sendEmail()"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;stroke-width:1.5;fill:none"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send via Outlook</button>`;
+}
+
+function sendEmail(){
+  const to=document.querySelector('.compose-field input').value;
+  const subj=document.querySelectorAll('.compose-field input')[2]?.value||'Email';
+  const body=document.querySelector('.compose-body textarea')?.value||'';
+  if(curLead){
+    curLead.emails.unshift({dir:'out',from:'James D.',subj,date:'Today '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),body});
+    curLead.activities.unshift({type:'email',title:'Email sent: '+subj,meta:'Today · James D.',color:'blue'});
+  }
+  closeModal();
+  toast('✓ Email sent via Outlook · Logged to CRM');
+}
+
+// ── OUTLOOK PANEL ──
+let outlookOpen=false;
+function toggleOutlookPanel(){
+  outlookOpen=!outlookOpen;
+  document.getElementById('outlook-panel').classList.toggle('show',outlookOpen);
+}
+function toggleOutlook(){
+  toast('Microsoft 365 integration — go to Settings to configure Azure AD app');
+  showModal('settings');
+}
+
+// ── MISC ──
+function rbAction(a){const msgs={import:'Import CSV/Excel — drag & drop or browse',export:'Exporting to Excel/CSV...',reports:'Pipeline reports — Revenue forecast, Stage conversion, Activity summary'};toast(msgs[a]||a);}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3500);}
+
+// ── INIT ──
+renderList();
+updateCounts();
+</script>
+</body>
+</html>
